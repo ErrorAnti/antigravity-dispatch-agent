@@ -16,6 +16,18 @@ Designed for Leader-Worker multi-agent workflows: it encapsulates CLI quirks, pr
   - `job-watch.ps1`: Win32 Nested Job Object orphan process detection (reports survivors without force-killing).
   - `quota`: Unified quota inspection across supported engines.
 
+## Why `antigravity-dispatch-agent`?
+
+Most existing multi-agent CLI wrappers or Antigravity sidecars focus only on spawning child processes or rely on heavy MCP/CDP bridges. `antigravity-dispatch-agent` is engineered specifically for **Antigravity on Windows** production workflows:
+
+| Capability | Typical Wrappers / Prototypes | `antigravity-dispatch-agent` |
+|---|---|---|
+| **Host Integration** | Generic or requires extra MCP server setup | Zero-MCP, native `run_command` + PowerShell/Node ESM |
+| **Context Protection** | Dumps raw stdout/stderr into leader context | Single-line metadata + budgeted `inline` output + silent `trace=` |
+| **Windows UTF-8** | Frequently garbles CJK/UTF-8 across PS/Python | Hardened UTF-8 stdin piping & env injection |
+| **Orphan Processes** | Ignores leaked processes or blindly `taskkill`s | Win32 Nested Job Object tracking (reports without force-killing) |
+| **Mid-flight Inspection** | Blind wait or polling logs | Read-only `ask` / `check` queries + unified `quota` |
+
 ## Prerequisites
 
 - **OS**: Windows 10/11
