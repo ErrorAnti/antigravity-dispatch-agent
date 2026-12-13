@@ -3,9 +3,11 @@
 Cross-harness coding agent orchestration with native CLI delegation, persistent sessions, and quota-aware dispatch.
 
 <p align="center">
-  <img src="assets/mascot.jpg" alt="Mascot by Bilibili @zipzipzip" width="360" />
+  <img src="assets/mascot.jpg" alt="AI Mascot inspired by Bilibili @ZipZipPipe" width="360" />
   <br />
-  <sub>形象创作：B 站 <b>zipzipzip</b>（Character art created by <b>zipzipzip</b> on Bilibili）</sub>
+  <sub>配图由 GPT Image 生成；角色形象原型来自 B 站 <b>ZipZipPipe（zipzipzip）</b>设计的 AI 拟人化形象</sub>
+  <br />
+  <sub><i>Generated with GPT Image; character design based on the AI personification series by <b>ZipZipPipe</b> on Bilibili.</i></sub>
 </p>
 
 A Windows multi-agent CLI dispatcher and orchestrator **built specifically for Antigravity** (supporting **OpenCode**, **Codex**, and **Antigravity (`agy`)** workers).
