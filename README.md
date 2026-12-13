@@ -2,6 +2,12 @@
 
 Cross-harness coding agent orchestration with native CLI delegation, persistent sessions, and quota-aware dispatch.
 
+<p align="center">
+  <img src="assets/mascot.jpg" alt="Mascot by Bilibili @zipzipzip" width="360" />
+  <br />
+  <sub>形象创作：B 站 <b>zipzipzip</b>（Character art created by <b>zipzipzip</b> on Bilibili）</sub>
+</p>
+
 A Windows multi-agent CLI dispatcher and orchestrator **built specifically for Antigravity** (supporting **OpenCode**, **Codex**, and **Antigravity (`agy`)** workers).
 
 > **Note**: This tool is tailored for Antigravity as the leader/host agent. While it can run under other host agents (e.g., Codex CLI), full compatibility and ergonomics outside Antigravity are not guaranteed.
