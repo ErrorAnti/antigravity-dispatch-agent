@@ -10,8 +10,8 @@
 | 端 | 现象 | 真正根因 |
 | --- | --- | --- |
 | **Antigravity 2.0 (`run_command`)** | 手动跑 `Get-Content` 读无 BOM UTF-8 中文文件输出“錕斤拷” | Antigravity 2.0 在 Windows 下默认硬走 **Windows PowerShell 5.1**，其 `Get-Content` 不带 `-Encoding UTF8` 时默认按 GBK (CP936) 解码 |
-| **Codex CLI (`read-only` 沙盒 & 常规)** | 子 shell 输出 `# BridgeKit Ŀ`（U+FFFD），甚至触发 GPT-6.2 Sol 反复 Base64 / 码点解码白烧数千 token | ① 子进程 `pwsh` 无 UTF-8 Profile 时管道继承系统 CP936，而 Codex（Rust）按 UTF-8 读取；② 原装 Microsoft Store 版 `pwsh.exe` 位于用户私有 `WindowsApps` 目录，Codex `read-only` 隔离账户 `CodexSandboxOffline` 无权访问，被迫降级成 PS 5.1 + `ConstrainedLanguage`（无法调用 `[Console]::OutputEncoding`） |
-| **OpenCode CLI (`shell` 工具)** | 内置 `read` 工具正常，但调 `shell` 工具运行 `pwsh` 读中文输出 `# BridgeKit Ŀ` | OpenCode 默认以 **`pwsh -NoProfile`** 拉起 shell，跳过了用户的 `PowerShell\profile.ps1`，控制台输出回退到系统 CP936 (GBK) |
+| **Codex CLI (`read-only` 沙盒 & 常规)** | 子 shell 输出 `# SampleProject Ŀ`（U+FFFD），甚至触发 GPT-6.2 Sol 反复 Base64 / 码点解码白烧数千 token | ① 子进程 `pwsh` 无 UTF-8 Profile 时管道继承系统 CP936，而 Codex（Rust）按 UTF-8 读取；② 原装 Microsoft Store 版 `pwsh.exe` 位于用户私有 `WindowsApps` 目录，Codex `read-only` 隔离账户 `CodexSandboxOffline` 无权访问，被迫降级成 PS 5.1 + `ConstrainedLanguage`（无法调用 `[Console]::OutputEncoding`） |
+| **OpenCode CLI (`shell` 工具)** | 内置 `read` 工具正常，但调 `shell` 工具运行 `pwsh` 读中文输出 `# SampleProject Ŀ` | OpenCode 默认以 **`pwsh -NoProfile`** 拉起 shell，跳过了用户的 `PowerShell\profile.ps1`，控制台输出回退到系统 CP936 (GBK) |
 
 ---
 
@@ -38,6 +38,6 @@
 1. **PowerShell 5.1 的 BOM 边界**：`WindowsPowerShell\profile.ps1` 中的 `$PSDefaultParameterValues['*:Encoding'] = 'utf8'` 会让 PS 5.1 的 `Set-Content` / `Out-File` 写出带 **UTF-8 BOM** 的文件（`Get-Content` 读写无影响）。日常写代码统一走 `write_file` / Node / Python，不受影响；如某次需要禁用，删除或注释该文件即可。
 2. **老旧 GBK 命令行工具**：若极少数远古 `.bat` 工具强制期望 GBK 管道，可在调用时使用 `pwsh -NoProfile` 绕过用户 Profile。
 3. **快速复测命令**（换机或升级 CLI 后可复跑）：
-   - PS 5.1：`powershell.exe -Command "Get-Content -LiteralPath '项目引导.md' -TotalCount 3"`
-   - PS 7：`pwsh -Command "Get-Content -LiteralPath '项目引导.md' -TotalCount 3"`
+   - PS 5.1：`powershell.exe -Command "Get-Content -LiteralPath 'sample-guide.md' -TotalCount 3"`
+   - PS 7：`pwsh -Command "Get-Content -LiteralPath 'sample-guide.md' -TotalCount 3"`
    - 双引擎：通过 `dispatch-agent.ps1` 分别派发 Codex (`read`) 与 OpenCode (`read`) 执行一次读中文文件命令，确认 stdout 无 ``（U+FFFD）且无重试。
