@@ -1,4 +1,6 @@
-# dispatch-agent
+# antigravity-dispatch-agent
+
+Cross-harness coding agent orchestration with native CLI delegation, persistent sessions, and quota-aware dispatch.
 
 A Windows multi-agent CLI dispatcher and orchestrator **built specifically for Antigravity** (supporting **OpenCode**, **Codex**, and **Antigravity (`agy`)** workers).
 
