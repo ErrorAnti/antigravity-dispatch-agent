@@ -18,18 +18,16 @@ Designed for Leader-Worker multi-agent workflows: it encapsulates CLI quirks, pr
   - `job-watch.ps1`: Win32 Nested Job Object orphan process detection (reports survivors without force-killing).
   - `quota`: Unified quota inspection across supported engines.
 
-## Why `antigravity-dispatch-agent`?
+## Design Highlights
 
-Most open-source multi-agent CLI wrappers on GitHub are either **generic cross-agent MCP/sidecar prototypes** or **POSIX/tmux-first orchestrators**. `antigravity-dispatch-agent` is built specifically around real-world pain points when using **Antigravity on Windows**:
+Different multi-agent orchestrators optimize for different workflows (e.g., MCP servers, tmux-based POSIX setups, or cross-platform web dashboards). `antigravity-dispatch-agent` is specifically designed around **Antigravity on Windows**, focusing on:
 
-| Aspect | Typical Community Wrappers | `antigravity-dispatch-agent` |
-|---|---|---|
-| **Host Focus** | Generic / Claude-first / MCP-based | **Antigravity-native CLI workflow** (zero MCP server overhead) |
-| **Windows & Encoding** | Often assumes Linux/macOS/tmux; prone to PowerShell CP936/UTF-8 garbling | **UTF-8 hardened** (UTF-8 stdin piping + `PYTHONUTF8` + PS encoding guards) |
-| **Context Protection** | Dumps full raw stdout/stderr back to the main agent | **Budgeted inline output** (`inline=full\|truncated\|none`) + silent `trace=` logs |
-| **Orphan Processes** | Fire-and-forget or blind `taskkill` | **Win32 Nested Job Object** (`job-watch.ps1`) — detects and reports survivors without force-killing |
-| **Mid-flight Inspection** | Wait blindly or tail raw logs | **Read-only `ask` / `check`** queries & unified **`quota`** inspection |
-| **Batch Orchestration** | Sequential scripts or basic loops | **Manifest-driven concurrency** (`dispatch-batch.ps1`) with preflight checks |
+- **Zero-Overhead Native CLI Delegation**: Built directly for Antigravity's native CLI workflow without requiring an extra MCP server or background daemon.
+- **Windows-First UTF-8 Hardening**: Uses UTF-8 stdin piping, `PYTHONUTF8`, and PowerShell encoding guards so non-ASCII prompts and outputs stay clean across Windows consoles.
+- **Leader Context Protection**: Returns a compact single-line metadata summary and budgeted inline output (`inline=full|truncated|none`), while archiving full execution logs to `trace=`.
+- **Non-Destructive Process Safety**: Uses a Win32 Nested Job Object (`job-watch.ps1`) to detect and report surviving child processes without blindly force-killing them.
+- **Persistent Sessions & Read-Only Inspection**: Supports session continuation (`-ContinueFrom` / `-SessionId`), non-intrusive mid-flight `ask`/`check` queries, and unified `quota` visibility.
+- **Manifest-Driven Concurrency**: Coordinates parallel worker batches via `dispatch-batch.ps1` with upfront preflight validation.
 
 ## Prerequisites
 
