@@ -18,15 +18,16 @@ Designed for Leader-Worker multi-agent workflows: it encapsulates CLI quirks, pr
 
 ## Why `antigravity-dispatch-agent`?
 
-Most existing multi-agent CLI wrappers or Antigravity sidecars focus only on spawning child processes or rely on heavy MCP/CDP bridges. `antigravity-dispatch-agent` is engineered specifically for **Antigravity on Windows** production workflows:
+Most open-source multi-agent CLI wrappers on GitHub are either **generic cross-agent MCP/sidecar prototypes** or **POSIX/tmux-first orchestrators**. `antigravity-dispatch-agent` is built specifically around real-world pain points when using **Antigravity on Windows**:
 
-| Capability | Typical Wrappers / Prototypes | `antigravity-dispatch-agent` |
+| Aspect | Typical Community Wrappers | `antigravity-dispatch-agent` |
 |---|---|---|
-| **Host Integration** | Generic or requires extra MCP server setup | Zero-MCP, native `run_command` + PowerShell/Node ESM |
-| **Context Protection** | Dumps raw stdout/stderr into leader context | Single-line metadata + budgeted `inline` output + silent `trace=` |
-| **Windows UTF-8** | Frequently garbles CJK/UTF-8 across PS/Python | Hardened UTF-8 stdin piping & env injection |
-| **Orphan Processes** | Ignores leaked processes or blindly `taskkill`s | Win32 Nested Job Object tracking (reports without force-killing) |
-| **Mid-flight Inspection** | Blind wait or polling logs | Read-only `ask` / `check` queries + unified `quota` |
+| **Host Focus** | Generic / Claude-first / MCP-based | **Antigravity-native CLI workflow** (zero MCP server overhead) |
+| **Windows & Encoding** | Often assumes Linux/macOS/tmux; prone to PowerShell CP936/UTF-8 garbling | **UTF-8 hardened** (UTF-8 stdin piping + `PYTHONUTF8` + PS encoding guards) |
+| **Context Protection** | Dumps full raw stdout/stderr back to the main agent | **Budgeted inline output** (`inline=full\|truncated\|none`) + silent `trace=` logs |
+| **Orphan Processes** | Fire-and-forget or blind `taskkill` | **Win32 Nested Job Object** (`job-watch.ps1`) — detects and reports survivors without force-killing |
+| **Mid-flight Inspection** | Wait blindly or tail raw logs | **Read-only `ask` / `check`** queries & unified **`quota`** inspection |
+| **Batch Orchestration** | Sequential scripts or basic loops | **Manifest-driven concurrency** (`dispatch-batch.ps1`) with preflight checks |
 
 ## Prerequisites
 
