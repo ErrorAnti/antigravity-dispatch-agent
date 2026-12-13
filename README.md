@@ -19,10 +19,12 @@ Designed for Leader-Worker multi-agent workflows: it encapsulates CLI quirks, pr
 ## Features
 
 - **Unified Interface**: Dispatch single tasks (`dispatch-agent.ps1`) or concurrent manifest batches (`dispatch-batch.ps1`) across OpenCode, Codex, and Antigravity CLI.
-- **Context Protection**: Emits a single-line metadata header + budgeted inline output (`inline=full|truncated|none`), while silently writing full execution traces to `trace=`.
+- **Context Protection (`inline.mjs`)**: Emits a single-line metadata header (`inline=full|summary|truncated|none|empty`, `verdict=PASS|FAIL|BLOCKED`, `sandbox=`, `readPolicy=`) with `<!-- summary -->` extraction and elastic batch budgets, while silently writing full execution traces to `trace=`.
 - **Windows UTF-8 Hardened**: Eliminates PowerShell/Node/Python encoding garbling via UTF-8 stdin piping and environment hardening (see [docs/WINDOWS-UTF8.md](docs/WINDOWS-UTF8.md)).
 - **Safe Observability & Control**:
-  - `ask` / `check`: Read-only mid-flight status queries without interrupting running workers.
+  - `runs` / `pulse` / `ask` / `check`: Read-only mid-flight status queries with `estRem` time estimates without interrupting running workers.
+  - `stats` (`stats.mjs`): Historical duration bucketing (`p50` / `p80` and confidence) by `(engine, model, effort, mode)` for accurate wave planning.
+  - `wait`: Event-driven batch wave waiting with `-AfterDone` cursor, `-AlphaSec` area-based wakeup, and `-Any` early wakeups.
   - `job-watch.ps1`: Win32 Nested Job Object orphan process detection (reports survivors without force-killing).
   - `quota`: Unified quota inspection across supported engines.
 
@@ -32,10 +34,10 @@ Different multi-agent orchestrators optimize for different workflows (e.g., MCP 
 
 - **Zero-Overhead Native CLI Delegation**: Built directly for Antigravity's native CLI workflow without requiring an extra MCP server or background daemon.
 - **Windows-First UTF-8 Hardening**: Uses UTF-8 stdin piping, `PYTHONUTF8`, and PowerShell encoding guards so non-ASCII prompts and outputs stay clean across Windows consoles.
-- **Leader Context Protection**: Returns a compact single-line metadata summary and budgeted inline output (`inline=full|truncated|none`), while archiving full execution logs to `trace=`.
+- **Leader Context Protection**: Returns a compact single-line metadata summary, automatic `<!-- summary -->` extraction, and budgeted inline output (`inline=full|summary|truncated|none|empty`), while archiving full execution logs to `trace=`.
 - **Non-Destructive Process Safety**: Uses a Win32 Nested Job Object (`job-watch.ps1`) to detect and report surviving child processes without blindly force-killing them.
-- **Persistent Sessions & Read-Only Inspection**: Supports session continuation (`-ContinueFrom` / `-SessionId`), non-intrusive mid-flight `ask`/`check` queries, and unified `quota` visibility.
-- **Manifest-Driven Concurrency**: Coordinates parallel worker batches via `dispatch-batch.ps1` with upfront preflight validation.
+- **Persistent Sessions, Wave Waiting & Read-Only Inspection**: Supports session continuation (`-ContinueFrom` / `-SessionId`), non-intrusive mid-flight `ask`/`check` queries, `stats` bucketing, event-driven `wait`, and unified `quota` visibility.
+- **Manifest-Driven Concurrency & Sandbox Control**: Coordinates parallel worker batches via `dispatch-batch.ps1` with upfront preflight validation, configurable via `DISPATCH_CODEX_READ_POLICY` (`strict`/`advisory`) and `DISPATCH_CODEX_WINDOWS_SANDBOX` (`unelevated`/`elevated`/`default`).
 
 ## Prerequisites
 
@@ -79,7 +81,7 @@ pwsh -NoProfile -File "$env:USERPROFILE\.local\bin\dispatch-batch.ps1" `
   -Manifest ".\examples\manifest.example.json"
 ```
 
-### 3. Monitor & Control
+### 3. Monitor, Stats & Wave Control
 
 ```powershell
 # List running tasks
@@ -87,6 +89,12 @@ pwsh -NoProfile -File "$env:USERPROFILE\.local\bin\dispatch-ctl.ps1" -Action run
 
 # Read-only mid-flight check
 pwsh -NoProfile -File "$env:USERPROFILE\.local\bin\dispatch-ctl.ps1" -Action ask -RunId "audit-1" -Question "Current progress?"
+
+# View historical duration stats (p50/p80) across engines
+pwsh -NoProfile -File "$env:USERPROFILE\.local\bin\dispatch-ctl.ps1" -Action stats -All
+
+# Event-driven batch wait (area-based wakeup)
+pwsh -NoProfile -File "$env:USERPROFILE\.local\bin\dispatch-ctl.ps1" -Action wait -Group "example-phase1" -AfterDone 0 -AlphaSec 300
 
 # Check quota
 pwsh -NoProfile -File "$env:USERPROFILE\.local\bin\dispatch-ctl.ps1" -Action quota
