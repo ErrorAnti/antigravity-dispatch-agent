@@ -1,0 +1,21 @@
+# Runtime & logs
+runs/
+lib/runs/
+out/
+*.log
+*.trace.json
+*.trace.jsonl
+*.tmp
+*.bak
+.env*
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Dependencies & temp
+node_modules/
+scratch/
+temp/

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "group": "example-phase1",
+  "concurrency": 2,
+  "defaults": {
+    "engine": "opencode",
+    "model": "opencode-go/deepseek-v4.1-flash#max",
+    "mode": "write",
+    "cwd": "./your-project-root"
+  },
+  "tasks": [
+    {
+      "runId": "impl-module-a",
+      "promptFile": "tasks/impl-a.md",
+      "outFile": "out/impl-a.md"
+    },
+    {
+      "runId": "audit-module-a",
+      "engine": "codex",
+      "model": "gpt-6.3-astra",
+      "effort": "low",
+      "mode": "read",
+      "promptFile": "tasks/audit-a.md",
+      "outFile": "out/audit-a.md"
+    }
+  ]
+}
