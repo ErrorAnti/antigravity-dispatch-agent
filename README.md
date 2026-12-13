@@ -39,6 +39,17 @@ Different multi-agent orchestrators optimize for different workflows (e.g., MCP 
 - **Persistent Sessions, Wave Waiting & Read-Only Inspection**: Supports session continuation (`-ContinueFrom` / `-SessionId`), non-intrusive mid-flight `ask`/`check` queries, `stats` bucketing, event-driven `wait`, and unified `quota` visibility.
 - **Manifest-Driven Concurrency & Sandbox Control**: Coordinates parallel worker batches via `dispatch-batch.ps1` with upfront preflight validation, configurable via `DISPATCH_CODEX_READ_POLICY` (`strict`/`advisory`) and `DISPATCH_CODEX_WINDOWS_SANDBOX` (`unelevated`/`elevated`/`default`).
 
+### Area-Based Wave Waiting Algorithm (`wait` + `stats`)
+
+Waiting for parallel AI workers involves a classic trade-off: waking the leader agent on every single completion causes excessive context churn, while waiting for the entire batch (`all_done`) lets one slow straggler block downstream work.
+
+`antigravity-dispatch-agent` solves this with an **event-driven Area-Based Wave Waiting algorithm** (`dispatch-ctl.ps1 -Action wait`):
+
+- **Task-Second Area Accumulation**: Each unconsumed completed task $r$ accumulates waiting area at 1 task-second per second since its completion: $\text{area} = \sum (t_{\text{now}} - t_{\text{end}, r})$.
+- **Adaptive Batching**: When $\text{area} \ge \alpha$ (`-AlphaSec`, default `300` task-seconds), the waiter wakes the leader with `nextAfterDone` cursor advancement. If 1 task finishes, it waits up to 300s for peers to join; if 5 tasks finish together, they accumulate area 5× faster and wake together in ~60s.
+- **Priority Early Wakeups**: Health anomalies (`health`), batch completion (`all_done`), or `-Any` ($\alpha = 0$) bypass the area threshold and wake immediately.
+- **Zero-Polling & Duration Estimation**: Uses filesystem watchers + exact timer scheduling (zero polling) paired with `stats.mjs` historical `(engine, model, effort, mode)` `p50`/`p80` buckets to report live `estRem` estimates.
+
 ## Prerequisites
 
 - **OS**: Windows 10/11
